@@ -1,5 +1,7 @@
 # Rhythm Cube: The Monolith
 
+**Play live in Decentraland World (`rgl53.dcl.eth`):** [https://decentraland.org/jump?realm=rgl53.dcl.eth](https://decentraland.org/jump?realm=rgl53.dcl.eth)
+
 A minimalist single-boss rhythm encounter built for **Decentraland SDK7** (with a shared **Three.js** standalone preview in [`play.html`](play.html)) for **Game Over 2026: The Final Boss Fight**.
 
 > **Headphones & Music Recommended:** Every movement, boss telegraph, cover pillar, and stage climax is synchronized directly to the beat. Turn sound on and wear headphones for the best experience.

@@ -18,8 +18,11 @@
     "art"
   ],
   "landscapeTerrain": false,
-  "skyboxConfig": {
-    "fixedTime": 75600
+  "worldConfiguration": {
+    "name": "rgl53.dcl.eth",
+    "skyboxConfig": {
+      "fixedTime": 75600
+    }
   },
   "scene": {
     "parcels": [
