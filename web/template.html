@@ -1,0 +1,166 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhythm Cube · The Monolith</title>
+<style>
+:root{
+  --paper:#f4efe4;--gold:#e8bc6a;--ink:#101319;--hair:rgb(244 239 228 / .42);
+  --serif:Georgia,"Palatino Linotype","Book Antiqua",serif;
+  --sans:"Bahnschrift","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--paper);font:14px/1.45 var(--sans)}
+#world{display:block;width:100%;height:100%;touch-action:none}
+#hud{
+  position:absolute;inset:0;pointer-events:none;isolation:isolate;
+  --bars:0;--matte:min(7vh,65px);--edge:clamp(16px,3.8vw,72px);--pad:clamp(15px,3.8vh,44px);
+  --inset:calc(var(--pad) + var(--matte) * var(--bars));
+  background:linear-gradient(to bottom,rgb(16 19 25 / .65),transparent 25% 70%,rgb(16 19 25 / .72));
+  text-shadow:0 1px 5px rgb(16 19 25 / .65);
+}
+#damage-flash{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 95px 28px rgba(214, 102, 74, 0.72)}
+#letterbox-top,#letterbox-bottom{position:absolute;inset-inline:0;height:var(--matte);background:var(--ink);transition:transform .12s linear}
+#letterbox-top{top:0;transform:translateY(calc((var(--bars) - 1) * 100%))}
+#letterbox-bottom{bottom:0;transform:translateY(calc((1 - var(--bars)) * 100%))}
+h1,h2,p,dl,dd{margin:0}
+.display{font-family:var(--serif);font-weight:400;line-height:1.16;letter-spacing:.23em;text-transform:uppercase;text-wrap:balance}
+.micro,button,dt,.volume label{font:500 clamp(9px,.8vw,12px)/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+button{
+  pointer-events:auto;min-height:42px;padding:10px 24px;border:1px solid var(--hair);border-radius:0;
+  background:rgb(16 19 25 / .66);color:var(--paper);cursor:pointer;transition:background .16s,color .16s,border-color .16s;
+}
+button:hover,button:focus-visible{background:var(--ink);border-color:var(--gold);color:var(--gold)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button.primary{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+button.primary:hover,button.primary:focus-visible{background:var(--gold);border-color:var(--gold)}
+#menu{position:absolute;inset:0;text-align:center}
+#menu header{position:absolute;top:8%;inset-inline:var(--edge)}
+#menu h1{font-size:clamp(32px,6.1vw,96px);letter-spacing:.19em;text-indent:.19em}
+#menu header p{margin-top:12px;font-size:clamp(12px,1.3vw,20px);letter-spacing:.42em;text-indent:.42em}
+#menu header p::before,#menu header p::after{content:"";display:inline-block;width:clamp(16px,3vw,56px);height:1px;background:var(--gold);vertical-align:middle;margin:0 1em}
+#menu footer{position:absolute;bottom:max(4vh,18px);inset-inline:12px}
+#menu button{min-width:110px}
+#hint{margin-top:14px}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#left,#stage-status,#vitals{position:absolute;top:var(--inset)}
+#left{left:var(--edge)}
+#combo{line-height:.98;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#left .micro{display:block;margin-top:5px}
+#stage-status{inset-inline:0;display:grid;justify-items:center;row-gap:clamp(10px,2vh,28px);text-align:center}
+#level{width:clamp(220px,32vw,460px)}
+#boss-title{font-size:clamp(13px,1.4vw,23px)}
+#boss-rail{position:relative;height:1px;margin:12px 0 10px;background:var(--hair)}
+#boss-rail.struck{height:3px;margin-block:11px 9px;box-shadow:0 0 9px rgb(232 188 106 / .72)}
+#boss-rail.struck #boss-fill{filter:brightness(1.45)}
+#boss-fill{position:absolute;inset:0;background:var(--gold);transform-origin:left;transition:transform .18s ease-out}
+#stages{position:absolute;inset:0;display:flex;justify-content:space-around;align-items:center}
+#stages i,#hearts i{display:block;width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--hair)}
+#stages i{background:var(--ink);border-color:var(--gold)}
+#stages .filled{background:var(--gold)}
+#vitals{right:var(--edge);display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px}
+#hearts{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+#hearts i{width:8px;height:8px;background:var(--paper);border-color:var(--paper)}
+#hearts .empty{background:transparent;border-color:var(--hair)}
+#run-time{grid-column:1;grid-row:2;text-align:right;font-size:12px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+#pause{grid-column:2;grid-row:1 / 3;min-height:36px;width:36px;padding:0;background:transparent;border:0}
+#pause::before{content:"";display:block;width:5px;height:13px;border-inline:2px solid currentColor;margin:auto}
+#event-banner{width:90%;color:#f9eed4;text-shadow:0 2px 16px rgba(8,10,16,.88)}
+#banner-text{display:block;font-size:clamp(18px,2.4vw,37px)}
+#banner-text::after{content:"";display:block;width:46px;height:1px;margin:9px auto;background:var(--gold)}
+#rhythm{position:absolute;bottom:var(--inset);left:50%;width:min(95%,680px);text-align:center;transform:translateX(-50%)}
+#feedback{position:absolute;bottom:100%;left:0;right:0;color:var(--gold);font-weight:600}
+#feedback.muted{color:var(--paper);opacity:.73}
+#beat-bar{position:relative;width:clamp(142px,18vw,265px);height:22px;margin:0 auto;--tick:0%;--pulse:0}
+#beat-bar::before{content:"";position:absolute;inset:50% 0 auto;height:1px;background:var(--hair)}
+.tick{position:absolute;top:calc(50% - 3px);width:1px;height:7px;background:var(--paper)}
+.tick.left{left:var(--tick)}.tick.right{right:var(--tick)}
+#beat-center{position:absolute;top:50%;left:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg) scale(calc(1 + .35 * var(--pulse)));border:1px solid var(--gold);background:var(--ink);box-shadow:0 0 calc(10px * var(--pulse)) rgb(232 188 106 / .72)}
+#mode-help{margin:6px auto 0;text-wrap:balance;white-space:pre-wrap}
+#mode-help:empty{display:none}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;pointer-events:auto;background:rgb(16 19 25 / .86);padding:16px;text-align:center;text-shadow:none}
+.sheet{width:min(100%,470px);padding:clamp(14px,4vh,48px) 0}
+#overlay-title{font-size:clamp(26px,3.4vw,49px)}
+#overlay-title::after{content:"";display:block;width:48px;height:1px;background:var(--gold);margin:18px auto}
+#reached{color:var(--gold)}
+#actions{margin-top:22px}
+#stats,#audio-controls{width:min(100%,345px);margin:18px auto 0;text-align:left}
+#stats{display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+#stats dt,#stats dd{align-self:baseline}
+#stats dd,.volume output{font-variant-numeric:tabular-nums}
+.volume{display:grid;grid-template-columns:1fr 4ch auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)}
+.volume output{text-align:right}
+.volume:has(#music-mode){grid-template-columns:1fr auto 40px 40px}
+.volume button{min-width:40px;padding:6px;font-size:15px}
+@media(max-width:610px){
+  #level{width:calc(100% - 234px);min-width:164px}
+  #vitals{gap:4px}#hearts{gap:4px}#hearts i{width:6px;height:6px}
+}
+@media(max-width:430px){
+  #stage-status{top:calc(var(--inset) + 35px)}
+  #level{width:53%}
+}
+@media(max-height:460px){
+  #hud{--pad:9px;--matte:5vh}
+  #menu header{top:5%}#menu footer{bottom:10px}#hint{margin-top:5px}
+  #stage-status{row-gap:8px}
+  .sheet{padding:3px 0}#overlay-title::after,#stats,#actions{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important}
+  #beat-center{transform:translate(-50%,-50%) rotate(45deg)}
+}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="Rhythm Cube arena"></canvas>
+<main id="hud">
+  <div id="damage-flash" aria-hidden="true"></div>
+  <div id="letterbox-top" aria-hidden="true"></div>
+  <div id="letterbox-bottom" aria-hidden="true"></div>
+  <section id="menu">
+    <header><h1 class="display">Rhythm Cube</h1><p class="display">The Monolith</p></header>
+    <footer><div class="actions"><button class="primary" data-act="StartGame">Play</button><button data-act="OpenSettings">Audio</button></div>
+      <p class="micro" id="hint">Step onto START (W) or press Play · Best with headphones &amp; sound on</p></footer>
+  </section>
+  <div id="left" hidden><div id="combo">0</div><span class="micro">Combo</span></div>
+  <div id="stage-status">
+    <section id="level" aria-labelledby="boss-title" hidden>
+      <h2 class="display" id="boss-title">The Monolith</h2>
+      <div id="boss-rail" role="progressbar" aria-label="Monolith health" aria-valuemin="0" aria-valuemax="100">
+        <span id="boss-fill"></span><span id="stages" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div id="boss-caption" class="micro"></div>
+    </section>
+    <div id="event-banner" role="status" hidden><span id="banner-text" class="display"></span><span id="banner-sub" class="micro"></span></div>
+  </div>
+  <div id="vitals" hidden>
+    <div id="hearts" role="img" aria-label="Health"><i></i><i></i><i></i><i></i><i></i></div>
+    <time id="run-time" aria-label="Run time">0:00</time><button id="pause" data-act="Pause" aria-label="Pause"></button>
+  </div>
+  <div id="rhythm" hidden>
+    <div id="feedback" class="micro" hidden></div>
+    <div id="beat-bar" aria-hidden="true"><i class="tick left"></i><i class="tick right"></i><i id="beat-center"></i></div>
+    <p id="mode-help" class="micro"></p>
+  </div>
+  <section id="overlay" aria-labelledby="overlay-title" hidden>
+    <div class="sheet">
+      <h2 id="overlay-title" class="display"></h2><p id="reached" class="micro" hidden></p>
+      <dl id="stats" hidden>
+        <dt id="time-label">Clear Time</dt><dd id="stat-time"></dd>
+        <dt>Best Combo</dt><dd id="stat-combo"></dd><dt>Perfects</dt><dd id="stat-perfects"></dd>
+        <dt>Shatters</dt><dd id="stat-shatters"></dd><dt>Accuracy</dt><dd id="stat-accuracy"></dd>
+      </dl>
+      <div id="audio-controls" hidden>
+        <div class="volume"><label for="music-mode">Soundtrack</label><output id="music-mode"></output><button data-act="ToggleMusicMode" aria-label="Switch soundtrack" style="grid-column:span 2">Switch</button></div>
+        <div class="volume"><label for="music-volume">Music</label><output id="music-volume"></output><button data-act="MusicVolDown" aria-label="Decrease music volume">−</button><button data-act="MusicVolUp" aria-label="Increase music volume">+</button></div>
+        <div class="volume"><label for="sfx-volume">SFX</label><output id="sfx-volume"></output><button data-act="SfxVolDown" aria-label="Decrease SFX volume">−</button><button data-act="SfxVolUp" aria-label="Increase SFX volume">+</button></div>
+      </div>
+      <div id="actions" class="actions"></div>
+    </div>
+  </section>
+</main><script>/* GAME */</script>
+</body>
+</html>

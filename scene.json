@@ -1,0 +1,58 @@
+{
+  "ecs7": true,
+  "runtimeVersion": "7",
+  "display": {
+    "title": "Rhythm Cube: The Monolith",
+    "description": "Best with headphones & music on. Step on the beat against The Monolith across five living cubic worlds and four bridge trials in under 5 min.",
+    "navmapThumbnail": "images/scene-thumbnail.jpg"
+  },
+  "owner": "",
+  "contact": {
+    "name": "ashadow20100",
+    "email": ""
+  },
+  "main": "bin/index.js",
+  "tags": [
+    "game",
+    "music",
+    "art"
+  ],
+  "landscapeTerrain": false,
+  "skyboxConfig": {
+    "fixedTime": 75600
+  },
+  "scene": {
+    "parcels": [
+      "0,0",
+      "0,1",
+      "0,2",
+      "1,0",
+      "1,1",
+      "1,2",
+      "2,0",
+      "2,1",
+      "2,2"
+    ],
+    "base": "0,0"
+  },
+  "spawnPoints": [
+    {
+      "name": "spawn1",
+      "default": true,
+      "position": {
+        "x": 24,
+        "y": 0,
+        "z": 15
+      },
+      "cameraTarget": {
+        "x": 24,
+        "y": 4,
+        "z": 24
+      }
+    }
+  ],
+  "featureToggles": {
+    "voiceChat": "enabled",
+    "portableExperiences": "enabled"
+  }
+}

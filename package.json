@@ -1,0 +1,27 @@
+{
+  "name": "rhythm-cube-living-worlds",
+  "version": "1.0.0",
+  "description": "Rhythm Cube · Живые миры",
+  "scripts": {
+    "build": "sdk-commands build",
+    "start": "sdk-commands start",
+    "test": "node tests/campaign.cjs",
+    "build:web": "node web/build.cjs"
+  },
+  "devDependencies": {
+    "@dcl/js-runtime": "7.35.0",
+    "@dcl/sdk": "7.35.0",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=9.0.0"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "printWidth": 120,
+    "trailingComma": "none"
+  }
+}
